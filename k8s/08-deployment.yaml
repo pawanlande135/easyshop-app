@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: easyshop
+  namespace: easyshop
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: easyshop
+  template:
+    metadata:
+      labels:
+        app: easyshop
+    spec:
+      containers:
+      - name: easyshop
+        image: pawanlande135/easyshop:latest
+        imagePullPolicy: Always
+        ports:
+         - containerPort: 3000
+        envFrom:
+         - configMapRef:
+             name: easyshop-config
+         - secretRef:
+             name: easyshop-secret
+        env:
+        - name: NEXTAUTH_URL
+          valueFrom:
+             configMapKeyRef:
+               name: easyshop-config
+               key: NEXTAUTH_URL
+        - name: NEXTAUTH_SECRET
+          valueFrom:
+             secretKeyRef:
+               name: easyshop-secret
+               key: NEXTAUTH_SECRET
+        - name: JWT_SECRET
+          valueFrom:
+             secretKeyRef:
+                name: easyshop-secret
+                key: JWT_SECRET
+        resources:
+          requests:  # This section defines the minimum resources required by the container to run
+            memory: "256Mi" 
+            cpu: "200m"
+          limits:  # This section defines the maximum resources that the container can use
+            memory: "512Mi"
+            cpu: "500m"
+        startupProbe:   # This probe checks if the application has started successfully in each 10 seconds 
+          httpGet:     
+           path: /   
+           port: 3000
+          failureThreshold: 30    
+          periodSeconds: 10   
+        readinessProbe:   #   This probe checks if the application is ready to serve traffic in each 15 seconds
+          httpGet:  # This probe checks if the application is ready to serve traffic in each 15 seconds
+            path: /
+            port: 3000
+          initialDelaySeconds: 20 
+          periodSeconds: 15
+        livenessProbe:   # This probe checks if the application is still alive in each 20 seconds
+          httpGet:
+           path: /
+           port: 3000
+          initialDelaySeconds: 25
+          periodSeconds: 20 

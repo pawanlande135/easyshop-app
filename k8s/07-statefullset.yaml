@@ -1,0 +1,38 @@
+kind: StatefulSet
+apiVersion: apps/v1
+metadata:
+  name: mongodb
+  namespace: easyshop
+spec:
+  serviceName: mongodb-service
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo:latest
+        ports:
+        - containerPort: 27017
+        volumeMounts:   # This is where the volume is mounted
+        - name: mongodb-storage   # Volume name
+          mountPath: /data/db    # Path in the container
+        resources:
+          requests:
+            memory: "256Mi"   # Minimum resources required
+            cpu: "200m"
+          limits:             # Maximum resources allowed , after which the container will be throttled, meaning it will not be able to use more resources than this
+            memory: "512Mi"
+            cpu: "500m"
+      volumes:
+      - name: mongodb-storage  # Volume name
+        persistentVolumeClaim:
+          claimName: mongodb-pvc  # Name of the PVC to use
+
+        
+

@@ -1,0 +1,15 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+  kubeadmConfigPatches: # This patch is used to set the node label for ingress readiness
+  - |
+    kind: InitConfiguration 
+    nodeRegistration:
+      kubeletExtraArgs:
+        node-labels: "ingress-ready=true"
+  extraPortMappings:  #(we already binded the ports here, so need for port forwarding)
+  - containerPort: 80
+    hostPort: 80
+    protocol: TCP
+  - containerPort: 443

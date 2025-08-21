@@ -1,0 +1,12 @@
+kind: Service
+apiVersion: v1
+metadata:
+  name: mongodb-service
+  namespace: easyshop
+spec:
+  selector:
+    app: mongodb  # This should match the label of your MongoDB pod
+  ports:
+    - protocol: TCP
+      port: 27017  # The port on which the service will be exposed    
+      targetPort: 27017  # The port on which MongoDB is running in the pod
